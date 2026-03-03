@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#f8bbd0">
-    <title>Luiza's Style - Final Edition</title>
+    <title>Luiza's Style</title>
     <style>
         /* ==================== TEMA E VARIÁVEIS ==================== */
         :root {
@@ -13,8 +13,13 @@
             --shadow: rgba(0, 0, 0, 0.15); --border: #fce4ec; --gold: #ffd700;
         }
 
+        /* RESET MOBILE TOTAL */
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); overflow: hidden; touch-action: manipulation; background: #222; }
+        body, html { 
+            height: 100%; height: 100dvh; /* Previne barra do navegador cortar o jogo */
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            color: var(--text); overflow: hidden; overscroll-behavior: none; background: #222; 
+        }
 
         /* ==================== ANIMAÇÕES DE FUNDO ==================== */
         @keyframes bgMoveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
@@ -33,27 +38,33 @@
         @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px); }
-        .modal-box { background: var(--white); padding: 25px; border-radius: 24px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: fadeUp 0.3s ease;}
+        .modal-box { background: var(--white); padding: 25px; border-radius: 24px; width: 90%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: fadeUp 0.3s ease;}
 
-        /* ==================== LAYOUT PRINCIPAL ==================== */
-        .app-container { display: flex; flex-direction: column; width: 100%; max-width: 1200px; height: 100vh; position: relative; margin: 0 auto; transition: 0.3s; }
+        /* ==================== ESTRUTURA DO JOGO (MOBILE PERFECT) ==================== */
+        .app-container { display: flex; flex-direction: column; width: 100vw; height: 100dvh; position: relative; overflow: hidden;}
         #bg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: background 0.5s ease; z-index: -1; }
 
-        .top-bar { position: absolute; top: 0; left: 0; width: 100%; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none; transition: 0.3s; }
+        .top-bar { position: absolute; top: 0; left: 0; width: 100%; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none;}
         .top-bar h1 { font-size: 1.5rem; color: var(--primary-dark); text-shadow: 2px 2px 4px var(--white); pointer-events: auto;}
         
         .top-controls { display: flex; gap: 8px; pointer-events: auto; }
         .icon-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--white); color: var(--primary-dark); font-size: 1.3rem; box-shadow: 0 4px 10px var(--shadow); cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
         .icon-btn:active { transform: scale(0.9); }
 
-        /* ==================== BONECA & ANIMAÇÕES ==================== */
-        .stage { flex: 1; display: flex; justify-content: center; align-items: center; padding-bottom: 38vh; overflow: hidden; position: relative; z-index: 10; transition: 0.4s; }
-        #doll-svg { height: 90vh; width: auto; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.25)); transform-origin: center; transition: 0.3s ease;}
+        /* ==================== BONECA & PALCO ==================== */
+        .stage { 
+            flex: 1; /* Ocupa todo o espaço que sobra acima do painel */
+            display: flex; justify-content: center; align-items: center; 
+            padding-top: 60px; padding-bottom: 25px; /* Espaço pro botão avaliar */
+            position: relative; z-index: 10; min-height: 0;
+        }
+        /* O SVG NUNCA PASSA DA TELA! */
+        #doll-svg { height: 100%; max-height: 100%; max-width: 100vw; object-fit: contain; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.25)); transition: 0.3s ease; }
         
         .breathe { animation: breathe 4s ease-in-out infinite; transform-origin: center bottom; }
         .blink { transform-origin: center 80px; animation: blink 5s infinite; }
         
-        #magic-sparkles { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); width: 200px; height: 200px; pointer-events: none; z-index: 100; opacity: 0; background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 60%); mix-blend-mode: overlay; }
+        #magic-sparkles { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 200px; height: 200px; pointer-events: none; z-index: 100; opacity: 0; background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 60%); mix-blend-mode: overlay; }
         .magic-active { animation: sparkleAnim 0.5s ease-out; }
         @keyframes sparkleAnim { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(45deg); filter: blur(2px) brightness(1.5); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2) rotate(90deg); } }
         
@@ -61,25 +72,31 @@
         @keyframes breathe { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.01) translateY(-2px); } }
         @keyframes blink { 0%, 96%, 98%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 
-        /* ==================== BOTÃO AVALIAR FLUTUANTE ==================== */
+        /* ==================== PAINEL INFERIOR ==================== */
+        .bottom-panel { 
+            height: 48dvh; /* Altura exata do menu */
+            flex: none; /* Não encolhe nem estica */
+            background: var(--surface); backdrop-filter: blur(15px); border-radius: 30px 30px 0 0; 
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; z-index: 50; position: relative;
+        }
+
+        /* Botão Avaliar na borda do painel */
         #btn-evaluate {
-            position: absolute; bottom: 46vh; left: 50%; transform: translateX(-50%);
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
             background: linear-gradient(45deg, #ffd700, #ff9800); color: #fff; font-weight: bold;
             border: 3px solid #fff; border-radius: 30px; padding: 10px 25px; font-size: 1.1rem;
             box-shadow: 0 6px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 90; animation: floatBtn 3s infinite;
         }
         #btn-evaluate:active { transform: translateX(-50%) scale(0.95); }
-        @keyframes floatBtn { 0%, 100% { bottom: 46vh; } 50% { bottom: 47vh; } }
+        @keyframes floatBtn { 0%, 100% { top: -20px; } 50% { top: -25px; } }
 
-        /* ==================== PAINEL INFERIOR ==================== */
-        .bottom-panel { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--surface); backdrop-filter: blur(15px); border-radius: 30px 30px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; z-index: 50; height: 45vh; transition: 0.4s; }
-        .tabs { display: flex; padding: 10px 5px; background: rgba(255,255,255,0.7); border-radius: 30px 30px 0 0; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--border); }
+        .tabs { display: flex; padding: 10px 5px; background: rgba(255,255,255,0.7); border-radius: 30px 30px 0 0; overflow-x: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; border-bottom: 2px solid var(--border); }
         .tabs::-webkit-scrollbar { display: none; }
         .tab-btn { flex: 0 0 auto; min-width: 75px; padding: 8px; border: none; background: transparent; font-size: 1.5rem; cursor: pointer; color: #999; display: flex; flex-direction: column; align-items: center; gap: 5px; }
         .tab-btn span { font-size: 0.65rem; font-weight: bold; text-transform: uppercase; }
         .tab-btn.active { color: var(--primary-dark); transform: translateY(-3px); }
 
-        .tab-content { display: none; padding: 15px; overflow-y: auto; flex: 1; padding-bottom: 30px; }
+        .tab-content { display: none; padding: 15px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; padding-bottom: 40px; }
         .tab-content.active { display: block; animation: fadeUp 0.3s ease; }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -104,9 +121,9 @@
 
         /* HUD & Conquistas */
         .challenge-box { background: #fdf3f6; border: 2px dashed var(--primary); border-radius: 16px; padding: 20px; text-align: center; }
-        .badge { width: 80px; height: 80px; border-radius: 50%; background: #eee; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1.5rem; color: #888; border: 3px solid #ccc; transition: 0.3s; margin: 0 auto; }
+        .badge { width: 70px; height: 70px; border-radius: 50%; background: #eee; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1.5rem; color: #888; border: 3px solid #ccc; transition: 0.3s; margin: 0 auto; }
         .badge.unlocked { background: var(--gold); border-color: #ff9800; color: #fff; transform: scale(1.1); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
-        .badge-title { font-size: 0.7rem; font-weight: bold; margin-top: 5px; color: var(--text); text-align: center; }
+        .badge-title { font-size: 0.65rem; font-weight: bold; margin-top: 5px; color: var(--text); text-align: center; }
 
         /* Toast & Confetti */
         #toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #fff; padding: 10px 20px; border-radius: 20px; z-index: 9999; font-weight: bold; display: none; animation: popIn 0.3s; }
@@ -115,21 +132,11 @@
         @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
 
         /* MODO FOTO */
-        .photo-mode .bottom-panel { transform: translateY(100%); }
-        .photo-mode .top-bar { transform: translateY(-100%); }
-        .photo-mode #btn-evaluate { display: none; }
-        .photo-mode .stage { padding-bottom: 0; }
+        .photo-mode .bottom-panel { display: none; }
+        .photo-mode .top-bar { display: none; }
+        .photo-mode .stage { padding-top: 0; padding-bottom: 0; }
         #btn-exit-photo { display: none; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 15px 30px; background: var(--primary-dark); color: white; border: none; border-radius: 30px; font-weight: bold; font-size: 1.1rem; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
         .photo-mode #btn-exit-photo { display: block; animation: fadeUp 0.5s ease; }
-
-        @media (min-width: 800px) {
-            .app-container { flex-direction: row; } #bg-layer { position: fixed; }
-            .bottom-panel { position: relative; height: 100vh; width: 450px; border-radius: 0; }
-            .stage { padding-bottom: 0; }
-            #btn-evaluate { bottom: 30px; left: calc(50% - 225px); }
-            .photo-mode .bottom-panel { transform: translateX(100%); }
-            .photo-mode #btn-evaluate { display: none; }
-        }
     </style>
 </head>
 <body>
@@ -170,7 +177,7 @@
     <div class="modal-box">
         <h2 style="color:var(--primary-dark); margin-bottom:15px;">Sobre o Jogo 💖</h2>
         <p style="font-size:1.1rem; line-height:1.6;">Jogo desenvolvido por <b>Bigode</b> 💻<br>Feito com carinho para <b>Lulu</b> 💖</p>
-        <button class="btn-primary" onclick="closeModal('modal-about')" style="margin-top:20px;">Voltar ao Jogo</button>
+        <button class="btn-primary" onclick="closeModal('modal-about')" style="margin-top:20px;">Voltar</button>
     </div>
 </div>
 
@@ -187,9 +194,6 @@
             <button class="icon-btn" onclick="toggleMute()" id="btn-sound" title="Som">🔊</button>
         </div>
     </div>
-
-    <!-- BOTÃO AVALIAR -->
-    <button id="btn-evaluate" onclick="evaluateGeneralLook()">⭐ Avaliar Look</button>
 
     <!-- STAGE (ROUPAS TOTALMENTE ALINHADAS) -->
     <div class="stage">
@@ -252,8 +256,10 @@
         </svg>
     </div>
 
-    <!-- PAINEL DE CONTROLE -->
+    <!-- PAINEL DE CONTROLE FIXO -->
     <div class="bottom-panel">
+        <button id="btn-evaluate" onclick="evaluateGeneralLook()">⭐ Avaliar Look</button>
+
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('tab-bg')">🎨<span>Fundo</span></button>
             <button class="tab-btn" onclick="switchTab('tab-body')">👤<span>Corpo</span></button>
@@ -267,7 +273,7 @@
         </div>
 
         <!-- ABAS -->
-        <div id="tab-bg" class="tab-content active"><div class="section-title">Estilo do Fundo</div><div id="grid-bg" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));"></div></div>
+        <div id="tab-bg" class="tab-content active"><div class="section-title">Estilo do Fundo</div><div id="grid-bg" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));"></div></div>
         <div id="tab-body" class="tab-content"><div class="section-title">Tom de Pele</div><div id="grid-skin" class="grid-colors"></div></div>
         <div id="tab-hair" class="tab-content"><div class="section-title">Cortes de Cabelo</div><div id="grid-hair" class="grid"></div><div class="section-title">Coloração</div><div id="grid-hair-color" class="grid-colors"></div></div>
         <div id="tab-cloth" class="tab-content"><div class="section-title">Guarda-Roupa</div><div id="grid-cloth" class="grid"></div><div class="section-title">Cor da Peça</div><div id="grid-cloth-color" class="grid-colors"></div></div>
@@ -290,22 +296,22 @@
                 <button class="btn-secondary" onclick="loadChallenge()">Trocar de Tema 🔄</button>
             </div>
             <div class="challenge-box" style="background:#e0f7fa; border-color:#00bcd4;">
-                <h3 style="color:#00838f">⏱️ Desafio Contra o Tempo</h3>
+                <h3 style="color:#00838f">⏱️ Desafio Rápido</h3>
                 <p style="font-size:0.85rem; color:#555;" id="time-target">Monte um look Elegante em 20s!</p>
                 <h1 id="timer-display" style="font-size:2.5rem; margin:10px 0; color:#00838f;">20</h1>
-                <button class="btn-primary" style="background:#00bcd4;" onclick="startTimeAttack()" id="btn-time">Iniciar Desafio Rápido</button>
+                <button class="btn-primary" style="background:#00bcd4;" onclick="startTimeAttack()" id="btn-time">Iniciar Desafio</button>
             </div>
         </div>
 
         <div id="tab-gal" class="tab-content">
-            <button class="btn-primary" style="margin-bottom:20px;" onclick="saveToGallery()">📸 Guardar Look na Galeria</button>
+            <button class="btn-primary" style="margin-bottom:20px;" onclick="saveToGallery()">📸 Guardar Look</button>
             <div class="section-title">Meus Looks Salvos</div>
-            <div id="grid-gal" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));"></div>
+            <div id="grid-gal" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));"></div>
             
             <div class="section-title" style="margin-top:30px;">Trófeus Desbloqueados</div>
-            <div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:15px; justify-content:center; margin-top:10px;">
                 <div><div class="badge" id="ach-1">👗</div><div class="badge-title">1º Look</div></div>
-                <div><div class="badge" id="ach-2">⭐</div><div class="badge-title">Look Perfeito</div></div>
+                <div><div class="badge" id="ach-2">⭐</div><div class="badge-title">Perfeito</div></div>
                 <div><div class="badge" id="ach-3">🎀</div><div class="badge-title">Tudo Rosa</div></div>
                 <div><div class="badge" id="ach-4">🏆</div><div class="badge-title">5 Desafios</div></div>
             </div>
@@ -354,16 +360,16 @@
 
     const dbBG = [
         { id:0, name:"Rosa", css:"#ffe4e1" }, { id:1, name:"Azul", css:"#e0f7fa" }, { id:2, name:"Menta", css:"#e8f5e9" }, { id:3, name:"Lilás", css:"#f3e5f5" }, { id:4, name:"Pêssego", css:"#fff3e0" }, { id:5, name:"Cinza", css:"#f5f5f5" }, { id:6, name:"Escuro", css:"#222" }, { id:7, name:"Branco", css:"#fff" },
-        { id:8, name:"Aurora 🪄", css:"linear-gradient(270deg, #ff9a9e, #fecfef, #ff9a9e)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
-        { id:9, name:"Oceano 🪄", css:"linear-gradient(270deg, #89f7fe, #66a6ff, #89f7fe)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
-        { id:10, name:"Uva 🪄", css:"linear-gradient(270deg, #c471f5, #fa71cd, #c471f5)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
-        { id:11, name:"Limão 🪄", css:"linear-gradient(270deg, #d4fc79, #96e6a1, #d4fc79)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" },
-        { id:12, name:"Noite", css:"linear-gradient(to right, #434343, #000)" }, { id:13, name:"Pôr do Sol", css:"linear-gradient(120deg, #f6d365, #fda085)" }, { id:14, name:"Galáxia", css:"linear-gradient(to right, #243949, #517fa4)" },
-        { id:15, name:"Listras 🪄", css:"repeating-linear-gradient(45deg, #ffb3ba, #ffb3ba 15px, #ffdfba 15px, #ffdfba 30px)", extra:"background-size: 60px 60px; animation: bgMoveStripes 3s linear infinite;" }, 
-        { id:16, name:"Ondas 🪄", css:"repeating-linear-gradient(45deg, #bae1ff, #bae1ff 15px, #e0f7fa 15px, #e0f7fa 30px)", extra:"background-size: 60px 60px; animation: bgMoveStripes 3s linear infinite;" },
-        { id:17, name:"Bolinhas🪄", css:"radial-gradient(#ff9aa2 15%, transparent 16%), radial-gradient(#ff9aa2 15%, transparent 16%)", extra:"background-color:#fff; background-size:40px 40px; background-position:0 0, 20px 20px; animation: bgMoveStripes 5s linear infinite;" },
-        { id:18, name:"Xadrez 🪄", css:"repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 20px)", extra:"background-color:#fff; background-size: 40px 40px; animation: bgMoveStripes 4s linear infinite;" },
-        { id:19, name:"Neon 🪄", css:"radial-gradient(circle, #ff0844 0%, #ffb199 100%)", extra:"animation: bgPulse 3s ease infinite;" }
+        { id:8, name:"Aurora", css:"linear-gradient(270deg, #ff9a9e, #fecfef, #ff9a9e)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
+        { id:9, name:"Oceano", css:"linear-gradient(270deg, #89f7fe, #66a6ff, #89f7fe)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
+        { id:10, name:"Uva", css:"linear-gradient(270deg, #c471f5, #fa71cd, #c471f5)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" }, 
+        { id:11, name:"Limão", css:"linear-gradient(270deg, #d4fc79, #96e6a1, #d4fc79)", extra:"background-size: 400% 400%; animation: bgMoveGradient 8s ease infinite;" },
+        { id:12, name:"Noite", css:"linear-gradient(to right, #434343, #000)" }, { id:13, name:"Sol", css:"linear-gradient(120deg, #f6d365, #fda085)" }, { id:14, name:"Galáxia", css:"linear-gradient(to right, #243949, #517fa4)" },
+        { id:15, name:"Listras", css:"repeating-linear-gradient(45deg, #ffb3ba, #ffb3ba 15px, #ffdfba 15px, #ffdfba 30px)", extra:"background-size: 60px 60px; animation: bgMoveStripes 3s linear infinite;" }, 
+        { id:16, name:"Ondas", css:"repeating-linear-gradient(45deg, #bae1ff, #bae1ff 15px, #e0f7fa 15px, #e0f7fa 30px)", extra:"background-size: 60px 60px; animation: bgMoveStripes 3s linear infinite;" },
+        { id:17, name:"Bolinhas", css:"radial-gradient(#ff9aa2 15%, transparent 16%), radial-gradient(#ff9aa2 15%, transparent 16%)", extra:"background-color:#fff; background-size:40px 40px; background-position:0 0, 20px 20px; animation: bgMoveStripes 5s linear infinite;" },
+        { id:18, name:"Xadrez", css:"repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 20px)", extra:"background-color:#fff; background-size: 40px 40px; animation: bgMoveStripes 4s linear infinite;" },
+        { id:19, name:"Neon", css:"radial-gradient(circle, #ff0844 0%, #ffb199 100%)", extra:"animation: bgPulse 3s ease infinite;" }
     ];
 
     const dbHair = [
@@ -389,7 +395,6 @@
         { id:19, name: "Cyberpunk", back: "M140,20 L160,20 L165,80 L135,80 Z M100,50 L120,50 L120,150 L100,150 Z M180,50 L200,50 L200,150 L180,150 Z", front: "M 111,75 A 39,39 0 0,1 189,75 L 170,60 L 150,65 L 130,60 Z" }
     ];
 
-    // ROUPAS MATEMATICAMENTE IDÊNTICAS AO CORPO. 100% DE ALINHAMENTO NAS PERNAS.
     const dbCloth = [
         { id:0, name: "Básico", p: "M120,125 Q150,135 180,125 L175,180 Q170,220 172,240 L174,280 Q150,290 126,280 L128,240 Q130,220 125,180 Z" },
         { id:1, name: "Cropped", p: "M120,125 Q150,135 180,125 L176,155 Q150,160 124,155 Z M125,180 Q150,185 175,180 Q170,220 172,240 L173,260 L155,260 L155,240 L145,240 L145,260 L127,260 L128,240 Q130,220 125,180 Z" },
@@ -414,7 +419,7 @@
     ];
 
     const dbShoe = [
-        { id:0, name: "Descalço", p: "M0,0" },
+        { id:0, name: "Nenhum", p: "M0,0" },
         { id:1, name: "Sapatilha", p: "M129,395 L125,410 L145,410 L146,395 Q137,405 129,395 Z M171,395 L175,410 L155,410 L154,395 Q163,405 171,395 Z" },
         { id:2, name: "Tênis", p: "M128,390 L123,412 L147,412 L146,390 Z M172,390 L177,412 L153,412 L154,390 Z" },
         { id:3, name: "Salto Fino", p: "M130,390 L125,415 L135,415 L145,400 L146,390 Z M170,390 L175,415 L165,415 L155,400 L154,390 Z" },
@@ -430,8 +435,8 @@
         { id:13, name: "Patins", p: "M128,380 L123,415 L147,415 L146,380 Z M172,380 L177,415 L153,415 L154,380 Z M128,415 A2,2 0 1,1 128,415.1 M142,415 A2,2 0 1,1 142,415.1 M158,415 A2,2 0 1,1 158,415.1 M172,415 A2,2 0 1,1 172,415.1" },
         { id:14, name: "Sapatênis", p: "M129,395 L123,410 L147,410 L146,395 Z M171,395 L177,410 L153,410 L154,395 Z" },
         { id:15, name: "Tamanco", p: "M130,390 L125,405 L135,415 L145,405 L145,390 Z M170,390 L175,405 L165,415 L155,405 L155,390 Z" },
-        { id:16, name: "Rasteirinha", p: "M128,402 L145,402 M126,410 L145,410 M172,402 L155,402 M174,410 L155,410" },
-        { id:17, name: "Meia Invisível", p: "M129,395 L126,405 L146,405 L146,395 Z M171,395 L174,405 L154,405 L154,395 Z" },
+        { id:16, name: "Rasteira", p: "M128,402 L145,402 M126,410 L145,410 M172,402 L155,402 M174,410 L155,410" },
+        { id:17, name: "Invisível", p: "M129,395 L126,405 L146,405 L146,395 Z M171,395 L174,405 L154,405 L154,395 Z" },
         { id:18, name: "Sapatilha Bico", p: "M129,395 L120,410 L145,410 L146,395 Q137,405 129,395 Z M171,395 L180,410 L155,410 L154,395 Q163,405 171,395 Z" },
         { id:19, name: "Botina", p: "M127,380 L122,412 L148,412 L146,380 Z M173,380 L178,412 L152,412 L154,380 Z" }
     ];
@@ -467,12 +472,12 @@
 
     function loadStorage() { 
         try { 
-            const s = localStorage.getItem('luluUltStateFinal'); if(s) State = {...State, ...JSON.parse(s)}; 
-            const p = localStorage.getItem('luluUltProgFinal'); if(p) Prog = {...Prog, ...JSON.parse(p)}; 
+            const s = localStorage.getItem('luluUltStateMobi'); if(s) State = {...State, ...JSON.parse(s)}; 
+            const p = localStorage.getItem('luluUltProgMobi'); if(p) Prog = {...Prog, ...JSON.parse(p)}; 
         } catch(e){} 
         checkAch();
     }
-    function saveStorage() { localStorage.setItem('luluUltStateFinal', JSON.stringify(State)); localStorage.setItem('luluUltProgFinal', JSON.stringify(Prog)); }
+    function saveStorage() { localStorage.setItem('luluUltStateMobi', JSON.stringify(State)); localStorage.setItem('luluUltProgMobi', JSON.stringify(Prog)); }
 
     function startGame() {
         initAudio(); playClick();
@@ -484,13 +489,15 @@
         playClick();
         document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(e => e.classList.remove('active'));
         document.getElementById(id).classList.add('active'); event.currentTarget.classList.add('active');
+        
+        // Scroll suave para a aba selecionada (Mobile improvement)
+        const tabsContainer = document.querySelector('.tabs');
+        const activeBtn = event.currentTarget;
+        tabsContainer.scrollTo({ left: activeBtn.offsetLeft - (tabsContainer.offsetWidth / 2) + (activeBtn.offsetWidth / 2), behavior: 'smooth' });
     }
 
     function toggleAcc() { playClick(); State.accV = !State.accV; document.getElementById('btn-toggle-acc').innerHTML = State.accV ? '👁️' : '🙈'; document.getElementById('l-acc').style.opacity = State.accV ? '1' : '0'; saveStorage(); }
 
-    /* ==========================================================================
-       SISTEMA DE HUMOR
-       ========================================================================== */
     function updateReaction(type) {
         const lips = document.getElementById('p-lips'); const browL = document.getElementById('p-brow-l'); const browR = document.getElementById('p-brow-r');
         if(type === 'happy') { lips.setAttribute('d', 'M140,98 Q150,108 160,98 Q150,105 140,98 Z'); browL.setAttribute('d', 'M125,74 C122,70 120,70 118,68 M143,74 C146,70 148,70 150,68'); browR.setAttribute('d', 'M157,74 C154,70 152,70 150,68 M175,74 C178,70 180,70 182,68'); }
@@ -546,47 +553,32 @@
     }
 
     /* ==========================================================================
-       NOVO SISTEMA DE AVALIAÇÃO GERAL
+       AVALIAÇÃO GERAL
        ========================================================================== */
     function evaluateGeneralLook() {
-        let score = 50; // Base
+        let score = 50;
         
-        // Cores combinando (Sapatos, Roupas, Acessórios)
         if (State.clothC === State.shoeC) score += 20;
         if (State.acc !== 0 && State.accV) score += 15;
         if (State.lips !== 'transparent') score += 5;
         if (State.shoe !== 0) score += 10;
         
-        // Fator sorte/estilo aleatório
         score += Math.floor(Math.random() * 20) - 10;
-        if (score > 100) score = 100;
-        if (score < 20) score = 20;
+        if (score > 100) score = 100; if (score < 20) score = 20;
 
         document.getElementById('judge-score').innerText = score + "/100";
-        let stars = "";
-        let desc = "";
+        let stars = ""; let desc = "";
 
-        if(score >= 85) {
-            stars = "⭐⭐⭐⭐⭐"; desc = "Fantástico! Esse look é capa de revista. A harmonia está perfeita!"; 
-            updateReaction('happy'); playWin(); fireConfetti(); document.getElementById('judge-score').style.color = "var(--gold)";
-        } else if(score >= 60) {
-            stars = "⭐⭐⭐⭐☆"; desc = "Muito bom! Combinação bonita, com apenas um toque a mais ficaria impecável.";
-            updateReaction('neutral'); playClick(); document.getElementById('judge-score').style.color = "#ff9800";
-        } else if(score >= 40) {
-            stars = "⭐⭐⭐☆☆"; desc = "Ok! É um look usável, mas faltou combinar as cores ou adicionar acessórios.";
-            updateReaction('neutral'); playClick(); document.getElementById('judge-score').style.color = "#4a4e69";
-        } else {
-            stars = "⭐⭐☆☆☆"; desc = "Hmm... Essas peças e cores não estão combinando muito bem. Tente trocar os sapatos ou a roupa!";
-            updateReaction('sad'); playError(); document.getElementById('judge-score').style.color = "#d32f2f";
-        }
+        if(score >= 85) { stars = "⭐⭐⭐⭐⭐"; desc = "Fantástico! Esse look é capa de revista. A harmonia está perfeita!"; updateReaction('happy'); playWin(); fireConfetti(); document.getElementById('judge-score').style.color = "var(--gold)"; } 
+        else if(score >= 60) { stars = "⭐⭐⭐⭐☆"; desc = "Muito bom! Combinação bonita, com apenas um toque a mais ficaria impecável."; updateReaction('neutral'); playClick(); document.getElementById('judge-score').style.color = "#ff9800"; } 
+        else if(score >= 40) { stars = "⭐⭐⭐☆☆"; desc = "Ok! É um look usável, mas faltou combinar as cores ou adicionar acessórios."; updateReaction('neutral'); playClick(); document.getElementById('judge-score').style.color = "#4a4e69"; } 
+        else { stars = "⭐⭐☆☆☆"; desc = "Hmm... Essas peças e cores não estão combinando muito bem. Tente trocar os sapatos ou a roupa!"; updateReaction('sad'); playError(); document.getElementById('judge-score').style.color = "#d32f2f"; }
 
-        document.getElementById('judge-stars').innerText = stars;
-        document.getElementById('judge-desc').innerText = desc;
-        openModal('modal-judge');
+        document.getElementById('judge-stars').innerText = stars; document.getElementById('judge-desc').innerText = desc; openModal('modal-judge');
     }
 
     /* ==========================================================================
-       GAMEPLAY (DESAFIOS AVALIADOS)
+       MODOS E DESAFIOS
        ========================================================================== */
     const challenges = [
         { title: "🥂 Crie um look Elegante!", targetClothes: [0, 2, 4, 9, 15], targetColors: [14, 16, 17, 18] },
@@ -603,58 +595,40 @@
         if(curChal.targetClothes.includes(State.cloth)) score += 2;
         if(curChal.targetColors.includes(clothColors.indexOf(State.clothC))) score += 1;
         if(State.acc !== 0 && State.accV) score += 1;
-        if (score > 5) score = 5;
-        let str = ""; for(let i=0; i<5; i++) str += (i < score) ? "⭐" : "☆"; 
+        if (score > 5) score = 5; let str = ""; for(let i=0; i<5; i++) str += (i < score) ? "⭐" : "☆"; 
         
         document.getElementById('res-stars').innerText = str;
 
-        if(score === 5) { 
-            playWin(); updateReaction('happy'); fireConfetti(); Prog.cd++;
-            document.getElementById('res-title').innerText = "Perfeito! 🎉"; document.getElementById('res-title').style.color = "var(--primary-dark)"; document.getElementById('res-desc').innerText = "Você arrasou no look! Combinou exatamente com o tema.";
-            if(!Prog.ach.includes('perfect')) { Prog.ach.push('perfect'); showToast("Conquista: Look Perfeito! 🏆"); }
-        }
-        else if(score >= 3) { 
-            playClick(); updateReaction('neutral'); document.getElementById('res-title').innerText = "Quase lá! 👍"; document.getElementById('res-title').style.color = "#ff9800"; document.getElementById('res-desc').innerText = "Ficou muito bom, mas você pode melhorar as cores ou a peça para focar no tema.";
-        }
-        else { 
-            playError(); updateReaction('sad'); document.getElementById('res-title').innerText = "Poxa... 😕"; document.getElementById('res-title').style.color = "#4a4e69"; document.getElementById('res-desc').innerText = "O look não combinou com o desafio. Tente ler a dica principal!";
-        }
+        if(score === 5) { playWin(); updateReaction('happy'); fireConfetti(); Prog.cd++; document.getElementById('res-title').innerText = "Perfeito! 🎉"; document.getElementById('res-title').style.color = "var(--primary-dark)"; document.getElementById('res-desc').innerText = "Você arrasou no look! Combinou exatamente com o tema."; if(!Prog.ach.includes('perfect')) { Prog.ach.push('perfect'); showToast("Conquista: Look Perfeito! 🏆"); } }
+        else if(score >= 3) { playClick(); updateReaction('neutral'); document.getElementById('res-title').innerText = "Quase lá! 👍"; document.getElementById('res-title').style.color = "#ff9800"; document.getElementById('res-desc').innerText = "Ficou muito bom, mas você pode melhorar as cores ou a peça para focar no tema."; }
+        else { playError(); updateReaction('sad'); document.getElementById('res-title').innerText = "Poxa... 😕"; document.getElementById('res-title').style.color = "#4a4e69"; document.getElementById('res-desc').innerText = "O look não combinou com o desafio. Tente ler a dica principal!"; }
         
         openModal('modal-result'); checkAch(); saveStorage();
     }
 
     let timeInt = null; let timeLeft = 0;
     function startTimeAttack() {
-        playClick(); clearInterval(timeInt); timeLeft = 20; 
-        document.getElementById('time-target').innerText = "VISTA ALGO ELEGANTE RÁPIDO!";
-        document.getElementById('timer-display').innerText = timeLeft;
-        document.getElementById('btn-time').innerText = "Concluir!";
-        document.getElementById('btn-time').onclick = evalTimeAttack;
-        timeInt = setInterval(() => {
-            timeLeft--; document.getElementById('timer-display').innerText = timeLeft;
-            if(timeLeft <= 0) { clearInterval(timeInt); evalTimeAttack(true); }
-        }, 1000);
+        playClick(); clearInterval(timeInt); timeLeft = 20; document.getElementById('time-target').innerText = "VISTA ALGO ELEGANTE RÁPIDO!"; document.getElementById('timer-display').innerText = timeLeft; document.getElementById('btn-time').innerText = "Concluir!"; document.getElementById('btn-time').onclick = evalTimeAttack;
+        timeInt = setInterval(() => { timeLeft--; document.getElementById('timer-display').innerText = timeLeft; if(timeLeft <= 0) { clearInterval(timeInt); evalTimeAttack(true); } }, 1000);
     }
     function evalTimeAttack(timeout = false) {
-        clearInterval(timeInt); document.getElementById('btn-time').innerText = "Iniciar Desafio Rápido"; document.getElementById('btn-time').onclick = startTimeAttack;
+        clearInterval(timeInt); document.getElementById('btn-time').innerText = "Iniciar Desafio"; document.getElementById('btn-time').onclick = startTimeAttack;
         if(timeout) { playError(); updateReaction('sad'); document.getElementById('res-title').innerText = "Tempo Esgotado! ⏰"; document.getElementById('res-stars').innerText = "☆☆☆☆☆"; document.getElementById('res-desc').innerText = "Você não conseguiu montar a tempo. Tente novamente!"; openModal('modal-result'); return; }
         const ele = challenges[0]; 
-        if(ele.targetClothes.includes(State.cloth) && ele.targetColors.includes(clothColors.indexOf(State.clothC))) {
-            playWin(); updateReaction('happy'); fireConfetti(); document.getElementById('res-title').innerText = "Você Conseguiu! ⚡"; document.getElementById('res-stars').innerText = "⭐⭐⭐⭐⭐"; document.getElementById('res-desc').innerText = "Look montado no tempo certo e perfeito para o tema!"; openModal('modal-result');
-        } else { playError(); updateReaction('sad'); document.getElementById('res-title').innerText = "Faltou Foco! 😕"; document.getElementById('res-stars').innerText = "⭐☆☆☆☆"; document.getElementById('res-desc').innerText = "Você foi rápido, mas não está muito elegante. Foque no tema!"; openModal('modal-result'); }
+        if(ele.targetClothes.includes(State.cloth) && ele.targetColors.includes(clothColors.indexOf(State.clothC))) { playWin(); updateReaction('happy'); fireConfetti(); document.getElementById('res-title').innerText = "Conseguiu! ⚡"; document.getElementById('res-stars').innerText = "⭐⭐⭐⭐⭐"; document.getElementById('res-desc').innerText = "Look montado no tempo certo e perfeito para o tema!"; openModal('modal-result'); } 
+        else { playError(); updateReaction('sad'); document.getElementById('res-title').innerText = "Faltou Foco! 😕"; document.getElementById('res-stars').innerText = "⭐☆☆☆☆"; document.getElementById('res-desc').innerText = "Você foi rápido, mas não está muito elegante. Foque no tema!"; openModal('modal-result'); }
         saveStorage();
     }
 
     function saveToGallery() {
-        playMagic(); let gal = JSON.parse(localStorage.getItem('luluUltGalFinal') || '[]');
-        if(gal.length >= 12) gal.shift(); gal.push({ id: Date.now(), s: { ...State } });
-        localStorage.setItem('luluUltGalFinal', JSON.stringify(gal));
+        playMagic(); let gal = JSON.parse(localStorage.getItem('luluUltGalMobi') || '[]');
+        if(gal.length >= 12) gal.shift(); gal.push({ id: Date.now(), s: { ...State } }); localStorage.setItem('luluUltGalMobi', JSON.stringify(gal));
         if(!Prog.ach.includes('first')) { Prog.ach.push('first'); showToast("Conquista: Primeiro Look!"); }
         checkPink(); renderGallery(); saveStorage(); checkAch();
     }
 
     function renderGallery() {
-        let gal = JSON.parse(localStorage.getItem('luluUltGalFinal') || '[]'); const c = document.getElementById('grid-gal'); c.innerHTML = '';
+        let gal = JSON.parse(localStorage.getItem('luluUltGalMobi') || '[]'); const c = document.getElementById('grid-gal'); c.innerHTML = '';
         if(gal.length === 0) c.innerHTML = "<p style='font-size:0.85rem;'>Sua galeria está vazia.</p>";
         gal.forEach((item, i) => { const btn = document.createElement('div'); btn.className = 'item-card'; btn.style.background = '#fce4ec'; btn.style.color = '#d81b60'; btn.innerHTML = `Look ${i + 1}<br>❤️`; btn.onclick = () => { playMagic(); State = { ...item.s }; updateDoll('all'); rebuildAll(); }; c.appendChild(btn); });
     }
